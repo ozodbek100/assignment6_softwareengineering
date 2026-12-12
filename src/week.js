@@ -1,14 +1,11 @@
+import { HOURS_UNTIL_OVERDUE } from "./policy.js";
+import { hoursSince } from "./time.js";
+
 export function isOverdueFor(createdAt, nowText, status) {
   if (status === "done") {
     return false;
   }
 
-  const a = new Date(createdAt);
-  const b = new Date(nowText);
-
-  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) {
-    return false;
-  }
-
-  return (b.getTime() - a.getTime()) / 3600000 >= 24;
+  // NaN (unparseable date) compares false, so invalid dates are never overdue.
+  return hoursSince(createdAt, nowText) >= HOURS_UNTIL_OVERDUE;
 }
