@@ -1,5 +1,4 @@
 import { formatAge } from "./format.js";
-import { hoursSince } from "./time.js";
 import {
   DEFAULT_STATUS_LABEL,
   PRIORITY_RANK,
@@ -7,10 +6,30 @@ import {
   STATUS_RANK,
   priorityFor,
 } from "./policy.js";
+import { hoursSince } from "./time.js";
 import { isOverdueFor } from "./week.js";
 
 function statusLabel(status) {
   return Object.hasOwn(STATUS_LABEL, status) ? STATUS_LABEL[status] : DEFAULT_STATUS_LABEL;
+}
+
+function assessRequest(request, nowText) {
+  const ageHours = hoursSince(request.createdAt, nowText);
+  if (Number.isNaN(ageHours)) {
+    throw new Error(`Invalid date in request ${request.id}`);
+  }
+
+  const priority = priorityFor(request, ageHours);
+
+  return {
+    id: request.id,
+    priority,
+    priorityRank: PRIORITY_RANK[priority],
+    age: ageHours,
+    status: request.status,
+    title: request.title,
+    overdue: isOverdueFor(request.createdAt, nowText, request.status),
+  };
 }
 
 export function buildMaintenanceReport(requests, nowText) {
@@ -18,7 +37,8 @@ export function buildMaintenanceReport(requests, nowText) {
     throw new TypeError("requests must be an array");
   }
 
-  const assessedRequests = [];
+  const assessedRequests = requests.map((request) => assessRequest(request, nowText));
+
   let total = 0;
   let open = 0;
   let inProgress = 0;
@@ -27,12 +47,7 @@ export function buildMaintenanceReport(requests, nowText) {
   let done = 0;
   let overdue = 0;
 
-  for (const item of requests) {
-    const age = hoursSince(item.createdAt, nowText);
-    if (Number.isNaN(age)) {
-      throw new Error(`Invalid date in request ${item.id}`);
-    }
-
+  for (const item of assessedRequests) {
     total += 1;
     if (item.status === "open") {
       open += 1;
@@ -46,20 +61,9 @@ export function buildMaintenanceReport(requests, nowText) {
       done += 1;
     }
 
-    if (isOverdueFor(item.createdAt, nowText, item.status)) {
+    if (item.overdue) {
       overdue += 1;
     }
-
-    const priority = priorityFor(item, age);
-
-    assessedRequests.push({
-      id: item.id,
-      priority,
-      priorityRank: PRIORITY_RANK[priority],
-      age,
-      status: item.status,
-      title: item.title,
-    });
   }
 
   assessedRequests.sort((left, right) => {
