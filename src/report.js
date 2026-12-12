@@ -62,35 +62,44 @@ function sortByUrgency(assessedRequests) {
   return [...assessedRequests].sort(compareByUrgency);
 }
 
+function formatSummaryLines(summary) {
+  const statusLines = Object.entries(summary.statusCounts).map(
+    ([status, count]) => `${STATUS_LABEL[status]}: ${count}`,
+  );
+
+  return [`Total: ${summary.total}`, ...statusLines, `Overdue: ${summary.overdue}`];
+}
+
+function formatRequestLine(item) {
+  return [
+    item.id,
+    item.priority,
+    statusLabel(item.status),
+    formatAge(item.age),
+    item.title,
+  ].join(" | ");
+}
+
+function formatReport(summary, sortedRequests) {
+  return [
+    "MAINTENANCE REPORT",
+    ...formatSummaryLines(summary),
+    "--",
+    ...sortedRequests.map(formatRequestLine),
+  ]
+    .join("\n")
+    .trimEnd();
+}
+
 export function buildMaintenanceReport(requests, nowText) {
   if (!Array.isArray(requests)) {
     throw new TypeError("requests must be an array");
   }
 
   const assessedRequests = requests.map((request) => assessRequest(request, nowText));
-
   const summary = summarize(assessedRequests);
 
   const sortedRequests = sortByUrgency(assessedRequests);
 
-  let reportText = "MAINTENANCE REPORT\n";
-  reportText += `Total: ${summary.total}\n`;
-  for (const [status, count] of Object.entries(summary.statusCounts)) {
-    reportText += `${STATUS_LABEL[status]}: ${count}\n`;
-  }
-  reportText += `Overdue: ${summary.overdue}\n`;
-  reportText += "--\n";
-
-  for (const item of sortedRequests) {
-    reportText += [
-      item.id,
-      item.priority,
-      statusLabel(item.status),
-      formatAge(item.age),
-      item.title,
-    ].join(" | ");
-    reportText += "\n";
-  }
-
-  return reportText.trimEnd();
+  return formatReport(summary, sortedRequests);
 }
