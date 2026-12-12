@@ -25,7 +25,7 @@ function assessRequest(request, nowText) {
     id: request.id,
     priority,
     priorityRank: PRIORITY_RANK[priority],
-    age: ageHours,
+    ageHours,
     status: request.status,
     title: request.title,
     overdue: isOverdueFor(request.createdAt, nowText, request.status),
@@ -52,8 +52,8 @@ function compareByUrgency(left, right) {
   if (left.priorityRank !== right.priorityRank) {
     return right.priorityRank - left.priorityRank;
   }
-  if (left.age !== right.age) {
-    return right.age - left.age;
+  if (left.ageHours !== right.ageHours) {
+    return right.ageHours - left.ageHours;
   }
   return STATUS_RANK[left.status] - STATUS_RANK[right.status];
 }
@@ -75,7 +75,7 @@ function formatRequestLine(item) {
     item.id,
     item.priority,
     statusLabel(item.status),
-    formatAge(item.age),
+    formatAge(item.ageHours),
     item.title,
   ].join(" | ");
 }
@@ -98,7 +98,6 @@ export function buildMaintenanceReport(requests, nowText) {
 
   const assessedRequests = requests.map((request) => assessRequest(request, nowText));
   const summary = summarize(assessedRequests);
-
   const sortedRequests = sortByUrgency(assessedRequests);
 
   return formatReport(summary, sortedRequests);

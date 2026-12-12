@@ -1,0 +1,99 @@
+
+> cs360-assignment6-starter@1.0.0 test
+> node --test
+
+TAP version 13
+# Subtest: a low-impact request becomes MEDIUM and overdue at exactly 24 hours
+ok 1 - a low-impact request becomes MEDIUM and overdue at exactly 24 hours
+  ---
+  duration_ms: 1.091858
+  type: 'test'
+  ...
+# Subtest: a low-impact request stays LOW and not overdue just under 24 hours
+ok 2 - a low-impact request stays LOW and not overdue just under 24 hours
+  ---
+  duration_ms: 0.429438
+  type: 'test'
+  ...
+# Subtest: a low-impact request becomes HIGH at exactly 72 hours
+ok 3 - a low-impact request becomes HIGH at exactly 72 hours
+  ---
+  duration_ms: 0.15348
+  type: 'test'
+  ...
+# Subtest: a medium-impact request is MEDIUM even when it is new
+ok 4 - a medium-impact request is MEDIUM even when it is new
+  ---
+  duration_ms: 0.162542
+  type: 'test'
+  ...
+# Subtest: a future creation date is clamped to 0 hours
+ok 5 - a future creation date is clamped to 0 hours
+  ---
+  duration_ms: 0.203977
+  type: 'test'
+  ...
+# Subtest: an unknown status is totalled, labelled Open, and not counted by status
+ok 6 - an unknown status is totalled, labelled Open, and not counted by status
+  ---
+  duration_ms: 0.356325
+  type: 'test'
+  ...
+# Subtest: an inherited property name is not mistaken for a status
+ok 7 - an inherited property name is not mistaken for a status
+  ---
+  duration_ms: 0.181726
+  type: 'test'
+  ...
+# Subtest: equal priority and age are ordered by status rank
+ok 8 - equal priority and age are ordered by status rank
+  ---
+  duration_ms: 1.69714
+  type: 'test'
+  ...
+# Subtest: an empty list produces a header-only report
+ok 9 - an empty list produces a header-only report
+  ---
+  duration_ms: 0.546404
+  type: 'test'
+  ...
+# Subtest: a non-array input is rejected
+ok 10 - a non-array input is rejected
+  ---
+  duration_ms: 0.567113
+  type: 'test'
+  ...
+# Subtest: the sample report keeps its current text
+ok 11 - the sample report keeps its current text
+  ---
+  duration_ms: 1.254609
+  type: 'test'
+  ...
+# Subtest: a high-impact request is high priority even when it is new
+ok 12 - a high-impact request is high priority even when it is new
+  ---
+  duration_ms: 0.40057
+  type: 'test'
+  ...
+# Subtest: done requests do not count as overdue
+ok 13 - done requests do not count as overdue
+  ---
+  duration_ms: 0.166994
+  type: 'test'
+  ...
+# Subtest: an invalid date identifies the request
+ok 14 - an invalid date identifies the request
+  ---
+  duration_ms: 0.349746
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 156.764498
+exit: 0

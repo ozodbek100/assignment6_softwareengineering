@@ -1,0 +1,1 @@
+No differences: CLI output is byte-identical to the baseline.
