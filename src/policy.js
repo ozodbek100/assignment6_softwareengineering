@@ -29,3 +29,21 @@ export const STATUS_LABEL = {
 };
 
 export const DEFAULT_STATUS_LABEL = "Open";
+
+export function isHighPriority(request, ageHours) {
+  return request.impact === "high" || ageHours >= HIGH_PRIORITY_AGE_HOURS;
+}
+
+export function isMediumPriority(request, ageHours) {
+  return request.impact === "medium" || ageHours >= MEDIUM_PRIORITY_AGE_HOURS;
+}
+
+export function priorityFor(request, ageHours) {
+  if (isHighPriority(request, ageHours)) {
+    return "HIGH";
+  }
+  if (isMediumPriority(request, ageHours)) {
+    return "MEDIUM";
+  }
+  return "LOW";
+}
