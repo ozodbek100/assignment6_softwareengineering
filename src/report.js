@@ -32,6 +32,22 @@ function assessRequest(request, nowText) {
   };
 }
 
+function summarize(assessedRequests) {
+  const statusCounts = Object.fromEntries(Object.keys(STATUS_RANK).map((status) => [status, 0]));
+  let overdue = 0;
+
+  for (const item of assessedRequests) {
+    if (Object.hasOwn(statusCounts, item.status)) {
+      statusCounts[item.status] += 1;
+    }
+    if (item.overdue) {
+      overdue += 1;
+    }
+  }
+
+  return { total: assessedRequests.length, statusCounts, overdue };
+}
+
 export function buildMaintenanceReport(requests, nowText) {
   if (!Array.isArray(requests)) {
     throw new TypeError("requests must be an array");
@@ -39,32 +55,7 @@ export function buildMaintenanceReport(requests, nowText) {
 
   const assessedRequests = requests.map((request) => assessRequest(request, nowText));
 
-  let total = 0;
-  let open = 0;
-  let inProgress = 0;
-  let blocked = 0;
-  let review = 0;
-  let done = 0;
-  let overdue = 0;
-
-  for (const item of assessedRequests) {
-    total += 1;
-    if (item.status === "open") {
-      open += 1;
-    } else if (item.status === "in-progress") {
-      inProgress += 1;
-    } else if (item.status === "blocked") {
-      blocked += 1;
-    } else if (item.status === "review") {
-      review += 1;
-    } else if (item.status === "done") {
-      done += 1;
-    }
-
-    if (item.overdue) {
-      overdue += 1;
-    }
-  }
+  const summary = summarize(assessedRequests);
 
   assessedRequests.sort((left, right) => {
     if (left.priorityRank !== right.priorityRank) {
@@ -77,13 +68,11 @@ export function buildMaintenanceReport(requests, nowText) {
   });
 
   let reportText = "MAINTENANCE REPORT\n";
-  reportText += `Total: ${total}\n`;
-  reportText += `Open: ${open}\n`;
-  reportText += `In progress: ${inProgress}\n`;
-  reportText += `Blocked: ${blocked}\n`;
-  reportText += `Review: ${review}\n`;
-  reportText += `Done: ${done}\n`;
-  reportText += `Overdue: ${overdue}\n`;
+  reportText += `Total: ${summary.total}\n`;
+  for (const [status, count] of Object.entries(summary.statusCounts)) {
+    reportText += `${STATUS_LABEL[status]}: ${count}\n`;
+  }
+  reportText += `Overdue: ${summary.overdue}\n`;
   reportText += "--\n";
 
   for (const item of assessedRequests) {
