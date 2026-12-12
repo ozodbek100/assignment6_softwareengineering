@@ -6,4 +6,5 @@ a6f1d63 refactor(RF-04): replace d/n/x with domain names and named priority pred
 77c301f refactor(RF-02): extract assessRequest (age, priority, overdue) from the report loop
 9e42d17 refactor(RF-02): extract summarize (counting) step
 ff7e43c refactor(RF-02): extract sortByUrgency (sorting) step
-225ac20 refactor(RF-02): rename age to ageHours and tidy the report entry point
+9af827a refactor(RF-02): extract formatReport (formatting) step
+bdb28c0 refactor(RF-02): rename age to ageHours; add after-refactor evidence
